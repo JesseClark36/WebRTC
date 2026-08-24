@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,134 +5,302 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 	<title>WebRTC SDP Exchange & Chat</title>
 	<style>
+		:root {
+			--bg: #0f172a;
+			--bg-alt: #111827;
+			--surface: #1e293b;
+			--surface-2: #253046;
+			--border: #334155;
+			--text: #e2e8f0;
+			--text-muted: #94a3b8;
+			--accent: #6366f1;
+			--accent-hover: #818cf8;
+			--accent-text: #eef2ff;
+			--success: #22c55e;
+			--radius: 12px;
+			--shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
 		body {
-			font-family: Arial, sans-serif;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 			margin: 0;
 			padding: 0;
-			background: #f7f7f7;
+			background: radial-gradient(circle at top, var(--bg-alt) 0%, var(--bg) 65%);
+			color: var(--text);
+			min-height: 100vh;
 		}
+
 		.container {
-			max-width: 600px;
+			max-width: 640px;
 			margin: 0 auto;
-			padding: 20px;
+			padding: 32px 20px 60px;
 		}
-		h1 {
-			font-size: 1.7em;
-			margin-bottom: 20px;
+
+		header {
 			text-align: center;
+			margin-bottom: 28px;
 		}
+
+		h1 {
+			font-size: 1.6em;
+			font-weight: 700;
+			margin: 0 0 6px;
+			background: linear-gradient(90deg, #a5b4fc, #818cf8);
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+
+		.subtitle {
+			color: var(--text-muted);
+			font-size: 0.9em;
+			margin: 0;
+		}
+
+		.step {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 18px 18px 16px;
+			margin-bottom: 18px;
+			box-shadow: var(--shadow);
+		}
+
+		.step-header {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 12px;
+		}
+
+		.step-num {
+			flex: 0 0 auto;
+			width: 26px;
+			height: 26px;
+			border-radius: 50%;
+			background: var(--accent);
+			color: #fff;
+			font-size: 0.85em;
+			font-weight: 700;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
 		h2 {
-			margin-top: 30px;
-			font-size: 1.1em;
+			margin: 0;
+			font-size: 1em;
+			font-weight: 600;
+			color: var(--text);
 		}
+
 		textarea {
 			width: 100%;
 			min-height: 80px;
 			max-height: 200px;
 			margin-bottom: 10px;
-			font-size: 1em;
-			padding: 8px;
+			font-size: 0.92em;
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			padding: 10px;
 			box-sizing: border-box;
-			border-radius: 6px;
-			border: 1px solid #ccc;
+			border-radius: 8px;
+			border: 1px solid var(--border);
+			background: var(--bg-alt);
+			color: var(--text);
 			resize: vertical;
 		}
+
+		textarea::placeholder,
+		input::placeholder {
+			color: var(--text-muted);
+		}
+
+		textarea:focus,
+		input:focus {
+			outline: none;
+			border-color: var(--accent);
+			box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+		}
+
+		.actions {
+			display: flex;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
 		button {
-			margin: 5px 0;
-			padding: 8px 16px;
-			font-size: 1em;
-			border-radius: 6px;
+			margin: 0;
+			padding: 9px 16px;
+			font-size: 0.92em;
+			font-weight: 600;
+			border-radius: 8px;
 			border: none;
-			background: #1976d2;
+			background: var(--accent);
 			color: #fff;
 			cursor: pointer;
-			transition: background 0.2s;
+			transition: background 0.15s ease, transform 0.1s ease;
 		}
+
 		button:disabled {
-			background: #aaa;
+			background: var(--surface-2);
+			color: var(--text-muted);
 			cursor: not-allowed;
 		}
+
 		button:hover:not(:disabled) {
-			background: #1565c0;
+			background: var(--accent-hover);
 		}
+
+		button:active:not(:disabled) {
+			transform: scale(0.97);
+		}
+
+		button.secondary {
+			background: var(--surface-2);
+			color: var(--text);
+			border: 1px solid var(--border);
+		}
+
+		button.secondary:hover:not(:disabled) {
+			background: var(--border);
+		}
+
 		#chat {
-			border: 1px solid #ccc;
-			background: #fff;
-			padding: 10px;
-			height: 160px;
+			border: 1px solid var(--border);
+			background: var(--bg-alt);
+			padding: 12px;
+			height: 180px;
 			overflow-y: auto;
 			margin-bottom: 10px;
-			border-radius: 6px;
-			font-size: 1em;
+			border-radius: 8px;
+			font-size: 0.92em;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
 		}
+
 		#chat div {
-			margin-bottom: 4px;
+			max-width: 78%;
+			padding: 6px 12px;
+			border-radius: 14px;
+			line-height: 1.35;
+			word-wrap: break-word;
 		}
+
+		#chat div.me {
+			align-self: flex-end;
+			background: var(--accent);
+			color: #fff;
+			border-bottom-right-radius: 4px;
+		}
+
+		#chat div.peer {
+			align-self: flex-start;
+			background: var(--surface-2);
+			color: var(--text);
+			border-bottom-left-radius: 4px;
+		}
+
 		.chat-input-row {
 			display: flex;
 			gap: 8px;
 		}
+
 		#message {
 			flex: 1;
-			font-size: 1em;
-			padding: 8px;
-			border-radius: 6px;
-			border: 1px solid #ccc;
+			font-size: 0.95em;
+			padding: 9px 12px;
+			border-radius: 8px;
+			border: 1px solid var(--border);
+			background: var(--bg-alt);
+			color: var(--text);
 			box-sizing: border-box;
 		}
+
 		@media (max-width: 700px) {
 			.container {
 				max-width: 100%;
-				padding: 10px;
+				padding: 20px 12px 40px;
 			}
+
 			h1 {
-				font-size: 1.2em;
+				font-size: 1.25em;
 			}
+
 			h2 {
-				font-size: 1em;
-			}
-			#chat {
-				height: 120px;
-			}
-			button, #message, textarea {
 				font-size: 0.95em;
+			}
+
+			#chat {
+				height: 140px;
+			}
+
+			button, #message, textarea {
+				font-size: 0.9em;
 			}
 		}
 	</style>
 </head>
 <body>
 	<div class="container">
-		<h1>WebRTC SDP Exchange & Chat</h1>
-		<div>
-			<h2>Step 1: (Local) Create Offer</h2>
+		<header>
+			<h1>WebRTC SDP Exchange & Chat</h1>
+			<p class="subtitle">Manually exchange SDP offers/answers to establish a peer-to-peer data channel</p>
+		</header>
+
+		<div class="step">
+			<div class="step-header">
+				<span class="step-num">1</span>
+				<h2>(Local) Create Offer</h2>
+			</div>
 			<button id="createOffer">Create Offer</button>
 			<textarea id="localOffer" readonly placeholder="Local SDP Offer"></textarea>
-			<div style="display: flex; gap: 8px; flex-wrap: wrap;">
-				<button id="copyOffer">Copy Offer</button>
-				<button id="shareOffer">Share</button>
+			<div class="actions">
+				<button class="secondary" id="copyOffer">Copy Offer</button>
+				<button class="secondary" id="shareOffer">Share</button>
 			</div>
 		</div>
-		<div>
-			<h2>Step 2: (Remote) Paste Remote Offer</h2>
+
+		<div class="step">
+			<div class="step-header">
+				<span class="step-num">2</span>
+				<h2>(Remote) Paste Remote Offer</h2>
+			</div>
 			<textarea id="remoteOffer" placeholder="Paste remote SDP offer here"></textarea>
 			<button id="setRemoteOffer">Set Remote Offer</button>
 		</div>
-		<div>
-			<h2>Step 3: (Remote) Create Answer</h2>
+
+		<div class="step">
+			<div class="step-header">
+				<span class="step-num">3</span>
+				<h2>(Remote) Create Answer</h2>
+			</div>
 			<button id="createAnswer">Create Answer</button>
 			<textarea id="localAnswer" readonly placeholder="Local SDP Answer"></textarea>
-			<div style="display: flex; gap: 8px; flex-wrap: wrap;">
-				<button id="copyAnswer">Copy Answer</button>
-				<button id="shareAnswer">Share</button>
+			<div class="actions">
+				<button class="secondary" id="copyAnswer">Copy Answer</button>
+				<button class="secondary" id="shareAnswer">Share</button>
 			</div>
 		</div>
-		<div>
-			<h2>Step 4: (Local) Paste Remote Answer</h2>
+
+		<div class="step">
+			<div class="step-header">
+				<span class="step-num">4</span>
+				<h2>(Local) Paste Remote Answer</h2>
+			</div>
 			<textarea id="remoteAnswer" placeholder="Paste remote SDP answer here"></textarea>
 			<button id="setRemoteAnswer">Set Remote Answer</button>
 		</div>
-		<div>
-			<h2>Chat</h2>
+
+		<div class="step">
+			<div class="step-header">
+				<span class="step-num">5</span>
+				<h2>Chat</h2>
+			</div>
 			<div id="chat"></div>
 			<div class="chat-input-row">
 				<input type="text" id="message" placeholder="Type a message..." />
@@ -153,7 +320,7 @@
 		const chat = document.getElementById('chat');
 		const div = document.createElement('div');
 		div.textContent = (isLocal ? 'Me: ' : 'Peer: ') + msg;
-		div.style.textAlign = isLocal ? 'right' : 'left';
+		div.className = isLocal ? 'me' : 'peer';
 		chat.appendChild(div);
 		chat.scrollTop = chat.scrollHeight;
 	}
